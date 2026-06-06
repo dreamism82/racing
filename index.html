@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>제주 AI 레이싱 배움터</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Jua & Nanum Gothic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Nanum Gothic', sans-serif;
+            background-color: #f0fdf4;
+        }
+        .font-jua {
+            font-family: 'Jua', sans-serif;
+        }
+        /* 애니메이션 효과 */
+        @keyframes running-horse {
+            0% { transform: translateY(0px) scaleX(-1); }
+            50% { transform: translateY(-8px) scaleX(-1); }
+            100% { transform: translateY(0px) scaleX(-1); }
+        }
+        .animate-horse {
+            animation: running-horse 0.4s infinite;
+        }
+        /* 배경용 잔디 스타일 */
+        .meadow-pattern {
+            background-color: #86efac;
+            background-image: radial-gradient(#4ade80 20%, transparent 20%),
+                              radial-gradient(#4ade80 20%, transparent 20%);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- 상단 네비게이션 헤더 -->
+    <header class="bg-emerald-600 text-white shadow-md py-4 px-6">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl"><i class="fa-solid fa-horse-head text-amber-300"></i></span>
+                <h1 class="text-2xl sm:text-3xl font-jua tracking-wide">제주 AI 레이싱 배움터</h1>
+            </div>
+            <div class="bg-emerald-700 px-4 py-1.5 rounded-full text-sm font-bold border border-emerald-500 text-emerald-100">
+                초등학교 5학년 실과 • 인공지능과 좌표
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 콘텐츠 영역 -->
+    <main class="max-w-6xl w-full mx-auto p-4 sm:p-6 flex-grow">
+        
+        <!-- 학습 탭 선택 버튼 -->
+        <div class="grid grid-cols-3 gap-2 mb-6">
+            <button onclick="switchTab('scroll-tab')" id="btn-scroll-tab" class="tab-btn bg-emerald-500 text-white font-jua text-base sm:text-xl py-3 px-2 sm:px-4 rounded-xl shadow-md border-b-4 border-emerald-700 transition hover:bg-emerald-600">
+                <i class="fa-solid fa-person-running mr-1 sm:mr-2"></i>달리는 비밀 (배경)
+            </button>
+            <button onclick="switchTab('coord-tab')" id="btn-coord-tab" class="tab-btn bg-white text-emerald-700 font-jua text-base sm:text-xl py-3 px-2 sm:px-4 rounded-xl shadow border-b-4 border-gray-200 transition hover:bg-emerald-50">
+                <i class="fa-solid fa-map-location-dot mr-1 sm:mr-2"></i>비밀 지도 (좌표)
+            </button>
+            <button onclick="switchTab('ai-tab')" id="btn-ai-tab" class="tab-btn bg-white text-emerald-700 font-jua text-base sm:text-xl py-3 px-2 sm:px-4 rounded-xl shadow border-b-4 border-gray-200 transition hover:bg-emerald-50">
+                <i class="fa-solid fa-video mr-1 sm:mr-2"></i>AI 눈 감지 (움직임)
+            </button>
+        </div>
+
+        <!-- ==================== TAB 1: BACKGROUND SCROLLING ==================== -->
+        <div id="scroll-tab" class="tab-content block bg-white p-4 sm:p-6 rounded-3xl shadow-xl border-2 border-emerald-100">
+            <div class="mb-4">
+                <h2 class="text-2xl font-jua text-emerald-800"><i class="fa-solid fa-lightbulb text-amber-500 mr-2"></i>말은 제자리인데 달리는 것처럼 보인다고?</h2>
+                <p class="text-gray-600 text-sm sm:text-base mt-1">러닝머신 위의 사람처럼, 말은 제자리에 있고 배경이 왼쪽으로 움직이는 '상대적인 운동'의 마법을 직접 켜보세요!</p>
+            </div>
+
+            <!-- 시뮬레이터 캔버스 컨테이너 -->
+            <div class="relative w-full aspect-[16/7] overflow-hidden rounded-2xl border-4 border-slate-700 shadow-inner bg-slate-100">
+                
+                <!-- 가상 엔트리 화면 (배경 레이어 1) -->
+                <div id="bg-plate-1" class="absolute left-0 top-0 w-full h-full meadow-pattern transition-transform duration-75 ease-linear flex flex-col justify-between p-4" style="transform: translateX(0%);">
+                    <!-- 배경 1 좌측 경계 안내선 -->
+                    <div class="absolute left-0 top-0 bottom-0 w-1.5 border-l-4 border-dashed border-orange-500 bg-orange-500/20 z-20 flex flex-col justify-center">
+                        <span class="absolute left-3 bg-orange-600 text-white font-jua text-[10px] sm:text-xs py-1 px-2 rounded-lg whitespace-nowrap shadow-md">
+                            <i class="fa-solid fa-flag mr-1"></i>배경 1 시작선 (X: <span class="bg1-display-x">0</span>)
+                        </span>
+                    </div>
+
+                    <!-- 나무/집 데코레이션 1 -->
+                    <div class="flex justify-between pl-8">
+                        <span class="text-5xl opacity-85"><i class="fa-solid fa-house-chimney text-amber-700"></i></span>
+                        <span class="text-4xl opacity-50"><i class="fa-solid fa-cloud text-blue-200 animate-pulse"></i></span>
+                        <span class="text-5xl opacity-85"><i class="fa-solid fa-tree text-emerald-800"></i></span>
+                    </div>
+                    
+                    <div class="w-full border-t-2 border-dashed border-emerald-400/50 my-auto"></div>
+                </div>
+
+                <!-- 가상 엔트리 화면 (배경 레이어 2) -->
+                <div id="bg-plate-2" class="absolute left-0 top-0 w-full h-full meadow-pattern transition-transform duration-75 ease-linear flex flex-col justify-between p-4" style="transform: translateX(100%);">
+                    <!-- 배경 2 좌측 경계 안내선 -->
+                    <div class="absolute left-0 top-0 bottom-0 w-1.5 border-l-4 border-dashed border-sky-500 bg-sky-500/20 z-20 flex flex-col justify-center">
+                        <span class="absolute left-3 bg-sky-600 text-white font-jua text-[10px] sm:text-xs py-1 px-2 rounded-lg whitespace-nowrap shadow-md">
+                            <i class="fa-solid fa-flag mr-1"></i>배경 2 시작선 (X: <span class="bg2-display-x">480</span>)
+                        </span>
+                    </div>
+
+                    <!-- 나무/집 데코레이션 2 -->
+                    <div class="flex justify-around pl-8">
+                        <span class="text-5xl opacity-85"><i class="fa-solid fa-tree text-emerald-800"></i></span>
+                        <span class="text-5xl opacity-85"><i class="fa-solid fa-mountain text-slate-500"></i></span>
+                        <span class="text-5xl opacity-85"><i class="fa-solid fa-tree text-emerald-800"></i></span>
+                    </div>
+                    
+                    <div class="w-full border-t-2 border-dashed border-emerald-400/50 my-auto"></div>
+                </div>
+
+                <!-- 가로 좌표축 표시선 (토글 가능) -->
+                <div id="scroll-axis" class="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t-4 border-red-500/40 pointer-events-none hidden z-30">
+                    <span class="absolute left-4 bg-red-500 text-white font-jua text-xs px-2 py-0.5 rounded -translate-y-1/2">X 좌표축 (-480 ~ +480)</span>
+                    <span class="absolute left-1/2 -translate-x-1/2 bg-blue-500 text-white font-jua text-xs px-2 py-0.5 rounded -translate-y-1/2">중앙 X: 0</span>
+                </div>
+
+                <!-- 제주마 오브젝트 (가운데 부근 고정) -->
+                <div id="scroll-horse" class="absolute left-[30%] bottom-[20%] text-6xl sm:text-7xl z-10 transition-transform duration-200 select-none">
+                    🐎
+                </div>
+
+                <!-- 결승선 오브젝트 (체크 모양 깃발) -->
+                <div id="finish-flag" class="absolute right-[10%] bottom-[20%] text-5xl sm:text-6xl z-10 hidden animate-bounce">
+                    🏁
+                </div>
+
+                <!-- 순간이동 감지 반짝 효과 오버레이 -->
+                <div id="teleport-flash" class="absolute inset-0 bg-amber-400/40 opacity-0 pointer-events-none transition-opacity duration-300 z-30 flex items-center justify-center">
+                    <div class="bg-amber-500 text-white font-jua text-lg sm:text-2xl px-6 py-3 rounded-2xl shadow-lg border-4 border-white animate-bounce text-center">
+                        <span class="block text-sm opacity-90 font-sans">X 좌표가 -480 이하가 되어 탈출 완료!</span>
+                        🚀 배경 순간이동! (+480 위치로 이동)
+                    </div>
+                </div>
+            </div>
+
+            <!-- 컨트롤 장치 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                <!-- 제어 보드 1: 행동 스위치 -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-jua text-lg text-slate-700 mb-2"><i class="fa-solid fa-gamepad text-emerald-500 mr-2"></i>시뮬레이션 조절</h3>
+                        <p class="text-xs text-gray-500">배경이 움직일 때 각각의 시작선이 왼쪽(-X)으로 움직이다가 순간이동하는 모습을 관찰하세요!</p>
+                    </div>
+                    <div class="flex flex-col gap-2 mt-4">
+                        <button id="btn-play-race" onclick="toggleRace()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-jua text-lg py-2.5 rounded-xl transition shadow">
+                            <i class="fa-solid fa-play mr-2"></i>배경 달리기 시작!
+                        </button>
+                        <button onclick="toggleScrollAxis()" class="w-full bg-slate-600 hover:bg-slate-700 text-white font-jua text-sm py-2 rounded-xl transition">
+                            <i class="fa-solid fa-arrows-left-right mr-2"></i>기준 그리드 가이드 켜기/끄기
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 제어 보드 2: 좌표 현황 분석기 -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <h3 class="font-jua text-lg text-slate-700 mb-2"><i class="fa-solid fa-circle-info text-blue-500 mr-2"></i>실시간 오브젝트 좌표</h3>
+                    <div class="grid grid-cols-2 gap-2 mt-3">
+                        <div class="bg-white p-2 rounded-lg border text-center col-span-2">
+                            <div class="flex justify-between items-center px-2">
+                                <span class="text-xs text-gray-400 font-bold">제주마 위치 상태</span>
+                                <span id="coord-horse-shape" class="text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full font-bold">서 있음</span>
+                            </div>
+                        </div>
+                        <div class="bg-white p-2.5 rounded-lg border text-center border-l-4 border-l-orange-500">
+                            <span class="text-[11px] text-gray-400 block font-bold">배경 1번 시작선</span>
+                            <span id="coord-bg1-x" class="text-base font-bold text-orange-600 font-mono">X: 0</span>
+                        </div>
+                        <div class="bg-white p-2.5 rounded-lg border text-center border-l-4 border-l-sky-500">
+                            <span class="text-[11px] text-gray-400 block font-bold">배경 2번 시작선</span>
+                            <span id="coord-bg2-x" class="text-base font-bold text-sky-600 font-mono">X: 480</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 제어 보드 3: 초등 핵심 개념 한 줄 요약 -->
+                <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-jua text-lg text-amber-800 mb-1"><i class="fa-solid fa-graduation-cap text-amber-500 mr-2"></i>배경 1선 & 2선 배움 포인트</h3>
+                        <p class="text-xs sm:text-sm text-amber-900 leading-relaxed">
+                            <strong>배경 2번</strong>은 1번 바로 옆인 <span class="text-sky-600 font-bold">X: 480</span>에서 출발해요. 두 배경의 <span class="text-orange-600 font-bold">주황색선</span>과 <span class="text-sky-600 font-bold">하늘색선</span>의 간격은 항상 일정하게 붙어가며, 왼쪽 끝(-480)에 도달하면 신속하게 우측 대기소(+480)로 교대됩니다!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 2: COORDINATE MASTER ==================== -->
+        <div id="coord-tab" class="tab-content hidden bg-white p-4 sm:p-6 rounded-3xl shadow-xl border-2 border-blue-100">
+            <div class="mb-4">
+                <h2 class="text-2xl font-jua text-blue-800"><i class="fa-solid fa-map text-blue-500 mr-2"></i>엔트리 가상 모눈종이 탐험하기</h2>
+                <p class="text-gray-600 text-sm sm:text-base mt-1">화면의 모눈판을 마우스로 클릭하거나 터치해 보세요! 제주마가 이동하면서 해당 위치의 X와 Y좌표 숫자가 어떻게 변하는지 볼 수 있습니다.</p>
+            </div>
+
+            <!-- 좌표 평면 시뮬레이터 Grid (가상의 480x270 비율 모눈종이) -->
+            <div class="relative w-full aspect-[16/9] bg-slate-50 rounded-2xl border-4 border-slate-700 shadow-inner overflow-hidden cursor-crosshair" id="coord-grid-board" onclick="moveHorseToClick(event)">
+                <!-- 세밀한 모눈 선 -->
+                <div class="absolute inset-0" style="background-image: linear-gradient(#e2e8f0 1px, transparent 1px), linear-gradient(90deg, #e2e8f0 1px, transparent 1px); background-size: 5% 8.8%; opacity: 0.8;"></div>
+
+                <!-- 중앙 정렬 중심선 X/Y 축 -->
+                <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t-2 border-red-500/70 pointer-events-none"></div>
+                <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 border-l-2 border-blue-500/70 pointer-events-none"></div>
+
+                <!-- 축 라벨 표시 -->
+                <span class="absolute top-2 left-1/2 -translate-x-1/2 text-xs font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded shadow pointer-events-none">위쪽 (+Y) 최대 135</span>
+                <span class="absolute bottom-2 left-1/2 -translate-x-1/2 text-xs font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded shadow pointer-events-none">아래쪽 (-Y) 최소 -135</span>
+                <span class="absolute left-2 top-1/2 -translate-y-1/2 text-xs font-bold bg-red-100 text-red-800 px-2 py-0.5 rounded shadow pointer-events-none">왼쪽 (-X) 최소 -240</span>
+                <span class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold bg-red-100 text-red-800 px-2 py-0.5 rounded shadow pointer-events-none">오른쪽 (+X) 최대 240</span>
+                <span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-xs font-bold bg-slate-800 text-white px-2 py-1 rounded shadow-md pointer-events-none z-10">중앙 기준점 (X: 0, Y: 0)</span>
+
+                <!-- 클릭 유도 가이드 -->
+                <div id="click-tip" class="absolute top-4 right-4 bg-amber-100 text-amber-800 font-jua text-sm px-3 py-1.5 rounded-xl border border-amber-300 animate-bounce pointer-events-none shadow-md">
+                    💡 모눈판 아무 곳이나 클릭해봐!
+                </div>
+
+                <!-- 탐색용 말 오브젝트 (이동가능) -->
+                <div id="explorer-horse" class="absolute text-5xl sm:text-6xl transition-all duration-500 ease-out z-20 select-none pointer-events-none" style="left: calc(50% - 24px); top: calc(50% - 24px); transform: scaleX(-1);">
+                    🐎
+                </div>
+
+                <!-- 현재 타겟 포인트 핀 -->
+                <div id="target-pin" class="absolute w-6 h-6 border-4 border-amber-500 rounded-full bg-amber-200/50 -translate-x-1/2 -translate-y-1/2 pointer-events-none hidden transition-all duration-300"></div>
+            </div>
+
+            <!-- 하단 좌표 분석기 카드 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                <!-- 현재 좌표 카드 -->
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-jua text-xl text-slate-800 mb-3"><i class="fa-solid fa-location-crosshairs text-emerald-500 mr-2"></i>실시간 제주마 좌표분석</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-rose-50 border border-rose-200 p-3 rounded-xl text-center">
+                                <span class="text-xs text-rose-500 font-bold block mb-1"><i class="fa-solid fa-arrows-left-right mr-1"></i>X 좌표 (가로)</span>
+                                <span id="current-x-val" class="text-3xl font-jua text-rose-700">0</span>
+                                <span id="current-x-desc" class="text-xs text-rose-600 block mt-1">완벽한 정중앙</span>
+                            </div>
+                            <div class="bg-blue-50 border border-blue-200 p-3 rounded-xl text-center">
+                                <span class="text-xs text-blue-500 font-bold block mb-1"><i class="fa-solid fa-arrows-up-down mr-1"></i>Y 좌표 (세로)</span>
+                                <span id="current-y-val" class="text-3xl font-jua text-blue-700">0</span>
+                                <span id="current-y-desc" class="text-xs text-blue-600 block mt-1">완벽한 정중앙</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 좌표 상식 설명서 -->
+                <div class="bg-blue-50 p-5 rounded-2xl border border-blue-200">
+                    <h3 class="font-jua text-xl text-blue-800 mb-2"><i class="fa-solid fa-compass text-blue-500 mr-2"></i>엔트리 좌표 규칙! 꼭 외워요</h3>
+                    <ul class="space-y-2 text-sm text-blue-900">
+                        <li class="flex items-start gap-2">
+                            <span class="text-rose-500 text-lg mt-0.5"><i class="fa-solid fa-square-plus"></i></span>
+                            <span><strong>오른쪽</strong>으로 가면 <strong>X 좌표</strong> 숫자가 점점 <strong>커집니다 (+)</strong></span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-rose-400 text-lg mt-0.5"><i class="fa-solid fa-square-minus"></i></span>
+                            <span><strong>왼쪽</strong>으로 가면 <strong>X 좌표</strong> 숫자가 점점 <strong>작아집니다 (-)</strong></span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-blue-500 text-lg mt-0.5"><i class="fa-solid fa-square-plus"></i></span>
+                            <span><strong>위쪽</strong>으로 가면 <strong>Y 좌표</strong> 숫자가 점점 <strong>커집니다 (+)</strong></span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-blue-400 text-lg mt-0.5"><i class="fa-solid fa-square-minus"></i></span>
+                            <span><strong>아래쪽</strong>으로 가면 <strong>Y 좌표</strong> 숫자가 점점 <strong>작아집니다 (-)</strong></span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 3: AI VIDEO DETECTION ==================== -->
+        <div id="ai-tab" class="tab-content hidden bg-white p-4 sm:p-6 rounded-3xl shadow-xl border-2 border-purple-100">
+            <div class="mb-4">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <h2 class="text-2xl font-jua text-purple-800"><i class="fa-solid fa-robot text-purple-500 mr-2"></i>내 몸의 움직임을 감지하는 신기한 AI 센서</h2>
+                    <span id="camera-status-badge" class="bg-amber-100 text-amber-800 text-xs font-bold py-1 px-3 rounded-full border border-amber-300">
+                        ⚡ 가상 센서 작동 중!
+                    </span>
+                </div>
+                <p class="text-gray-600 text-sm sm:text-base mt-1">
+                    가상의 카메라 영역 위를 마우스나 손가락으로 빠르게 비벼 문지르면 인공지능이 이를 감지하여 <strong>움직임 값(0~100)</strong>을 계산합니다! 
+                    가상 센서를 정지하거나 활성화하여 말의 달리기 속도가 변화하는 규칙을 직접 탐구해보세요.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 왼쪽 피드: 가상 웹캠 감지 패널 -->
+                <div class="bg-slate-900 rounded-2xl p-4 flex flex-col items-center justify-between min-h-[320px] border-4 border-slate-700 shadow-inner relative overflow-hidden" 
+                     id="camera-container" 
+                     onmousemove="handleCameraMouseMove(event)" 
+                     onmouseleave="handleCameraMouseLeave()">
+                    
+                    <!-- 모션 분석 시각화용 캔버스 (마우스 인터랙션 레이어) -->
+                    <canvas id="motion-canvas" class="absolute inset-0 w-full h-full object-cover opacity-85 z-10 cursor-crosshair"></canvas>
+
+                    <!-- 가상 카메라 안내 배너 -->
+                    <div id="virtual-cam-overlay" class="absolute top-3 left-3 bg-slate-900/90 text-amber-400 border border-amber-500/50 text-[11px] font-bold px-2.5 py-1 rounded-lg z-20 pointer-events-none flex items-center gap-1">
+                        <span id="ping-indicator" class="animate-ping inline-block w-2 h-2 rounded-full bg-amber-500 mr-1"></span> 
+                        <span id="panel-status-text">가상 모드: 화면 위를 마우스로 빠르게 비벼봐!</span>
+                    </div>
+
+                    <!-- 정지 상태 전용 오버레이 화면 -->
+                    <div id="paused-screen-overlay" class="absolute inset-0 bg-slate-900/90 z-25 flex flex-col items-center justify-center text-center p-4 hidden">
+                        <span class="text-5xl text-amber-500 mb-3"><i class="fa-solid fa-circle-pause animate-pulse"></i></span>
+                        <p class="text-amber-400 font-jua text-lg">가상 센서 일시 정지됨</p>
+                        <p class="text-xs text-slate-400 mt-1">다시 켜려면 하단의 [가상 센서 다시 시작] 버튼을 누르세요.</p>
+                    </div>
+
+                    <!-- 버튼 바 -->
+                    <div class="w-full flex gap-2 mt-auto z-20">
+                        <button id="btn-toggle-active" onclick="toggleVirtualEngine()" class="flex-grow bg-purple-600 hover:bg-purple-700 text-white font-jua py-2 px-4 rounded-xl transition shadow text-xs sm:text-sm">
+                            <i id="btn-toggle-icon" class="fa-solid fa-pause mr-2"></i><span id="btn-toggle-text">가상 센서 일시 정지</span>
+                        </button>
+                        <button id="btn-mock-shaking" onclick="simulateShaking()" class="bg-amber-500 hover:bg-amber-600 text-white font-jua py-2 px-4 rounded-xl transition shadow text-xs sm:text-sm">
+                            <i class="fa-solid fa-hand-sparkles mr-1"></i>흔들림 폭발시키기!
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 오른쪽 정보 카드: 움직임 분석기 -->
+                <div class="flex flex-col justify-between bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                    <div>
+                        <h3 class="font-jua text-xl text-purple-800 mb-4"><i class="fa-solid fa-gauge-high text-purple-500 mr-2"></i>실시간 AI 움직임 수치</h3>
+                        
+                        <!-- 움직임 수치 게이지 바 -->
+                        <div class="mb-4">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-sm font-bold text-slate-600">감지된 움직임 값</span>
+                                <span id="motion-val-text" class="text-2xl font-jua text-purple-700">0 / 100</span>
+                            </div>
+                            <div class="w-full bg-slate-200 rounded-full h-6 overflow-hidden">
+                                <div id="motion-val-bar" class="bg-gradient-to-r from-purple-500 to-indigo-600 h-full transition-all duration-100 ease-out" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- 조절 슬라이더 (시뮬레이션 용) -->
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 mb-4">
+                            <label for="slider-motion" class="text-xs font-bold text-gray-500 block mb-1">수동 감지값 조절 슬라이더 (필요시 조절)</label>
+                            <input type="range" id="slider-motion" min="0" max="100" value="0" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-purple-600" oninput="updateMotionFromSlider(this.value)">
+                        </div>
+
+                        <!-- 제주마 속도 환산 공식 -->
+                        <div class="bg-purple-50 p-4 rounded-xl border border-purple-200">
+                            <h4 class="font-jua text-purple-900 text-sm mb-1">🐎 감지 값에 따른 제주마의 실제 이동 속도</h4>
+                            <div class="flex items-center gap-3 mt-2">
+                                <div class="bg-white px-3 py-1.5 rounded-lg border text-center flex-1">
+                                    <span class="text-[10px] text-gray-400 block font-bold">감지된 움직임 값</span>
+                                    <span id="formula-input" class="text-lg font-mono font-bold text-purple-700">0</span>
+                                </div>
+                                <span class="font-bold text-purple-700">÷ 10 =</span>
+                                <div class="bg-purple-700 text-white px-3 py-1.5 rounded-lg text-center flex-1">
+                                    <span class="text-[10px] text-purple-200 block font-bold">제주마 이동 속도</span>
+                                    <span id="formula-output" class="text-lg font-mono font-bold">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 bg-amber-50 p-3 rounded-xl border border-amber-200 text-xs text-amber-900 leading-relaxed">
+                        💡 <strong>움직임 값 감지의 원리:</strong> 이전 화면의 상태와 현재 상태 속 픽셀들의 색상 차이를 감지합니다. 피사체가 가만히 있거나 정지되면 차이가 발생하지 않아 움직임 수치값은 자연스럽게 <span class="text-purple-700 font-bold">0</span>이 됩니다.
+                    </div>
+                </div>
+            </div>
+
+            <!-- 하단 간이 질주 라인 (움직임 값에 따라 실시간 질주 속도 변함) -->
+            <div class="mt-6">
+                <h3 class="font-jua text-lg text-slate-700 mb-2">🏃‍♂️ 움직임 값에 따라 실시간으로 질주하는 제주마</h3>
+                <div class="relative w-full h-24 bg-gradient-to-r from-emerald-100 to-emerald-200 rounded-2xl border border-emerald-300 overflow-hidden flex items-center">
+                    <div class="absolute inset-y-0 right-4 w-2 border-r-4 border-dashed border-white"></div>
+                    <div id="ai-run-horse" class="absolute text-5xl transition-all duration-300 select-none" style="left: 10px; transform: scaleX(-1);">
+                        🐎
+                    </div>
+                    <span id="ai-speed-bubble" class="absolute text-xs bg-purple-700 text-white px-2 py-1 rounded font-jua font-bold shadow -translate-y-6 pointer-events-none" style="left: 10px;">대기중</span>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 푸터 라이선스 및 도움 안내 -->
+    <footer class="bg-slate-800 text-slate-400 text-center py-4 px-6 border-t border-slate-700 text-xs sm:text-sm">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+            <p>© 2026 제주 인공지능 코딩교실. 상업적 목적 없는 교육용 무료 소프트웨어입니다.</p>
+            <p class="text-amber-400 font-bold"><i class="fa-solid fa-hands-clapping mr-1"></i> 친구들아, 직접 코딩하기 전 이 원리를 잘 기억해 두자!</p>
+        </div>
+    </footer>
+
+    <!-- 내부 로직 자바스크립트 -->
+    <script>
+        // 탭 스위치 함수
+        function switchTab(tabId) {
+            // 모든 탭 컨텐츠 숨기기
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+                tab.classList.remove('block');
+            });
+            // 선택한 탭 컨텐츠 열기
+            const activeTab = document.getElementById(tabId);
+            activeTab.classList.remove('hidden');
+            activeTab.classList.add('block');
+
+            // 탭 버튼 스타일 활성화 변경
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-emerald-500', 'text-white', 'border-emerald-700');
+                btn.classList.add('bg-white', 'text-emerald-700', 'border-gray-200', 'shadow');
+            });
+
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.remove('bg-white', 'text-emerald-700', 'border-gray-200', 'shadow');
+            activeBtn.classList.add('bg-emerald-500', 'text-white', 'border-emerald-700');
+
+            // 탭 변경 시 리셋 조치
+            if (tabId !== 'scroll-tab') {
+                stopRace();
+            }
+
+            if (tabId === 'ai-tab') {
+                if (isEngineRunning) {
+                    startVirtualCameraEngine();
+                }
+            } else {
+                stopVirtualCameraEngine();
+            }
+        }
+
+        /* ==================== TAB 1 SCRIPT ==================== */
+        let raceInterval = null;
+        let isRacing = false;
+        let bg1Pos = 0;
+        let bg2Pos = 100; // %단위
+        const bgSpeed = 0.5; // 한 프레임당 이동 비율 (%)
+
+        function toggleRace() {
+            if (isRacing) {
+                stopRace();
+            } else {
+                startRace();
+            }
+        }
+
+        function startRace() {
+            isRacing = true;
+            document.getElementById('btn-play-race').innerHTML = '<i class="fa-solid fa-pause mr-2"></i>시뮬레이션 일시 정지';
+            document.getElementById('btn-play-race').classList.replace('bg-emerald-500', 'bg-rose-500');
+            document.getElementById('btn-play-race').classList.replace('hover:bg-emerald-600', 'hover:bg-rose-600');
+            
+            document.getElementById('scroll-horse').classList.add('animate-horse');
+            document.getElementById('coord-horse-shape').innerText = "달리는 중 (모양 바뀜)";
+            document.getElementById('finish-flag').classList.remove('hidden');
+
+            raceInterval = setInterval(() => {
+                // 배경 좌표 차감 (왼쪽으로 이동)
+                bg1Pos -= bgSpeed;
+                bg2Pos -= bgSpeed;
+
+                // 배경 1이 왼쪽 화면을 완전히 벗어나면 오른쪽 끝으로 순식간에 재배치
+                if (bg1Pos <= -100) {
+                    bg1Pos = 100;
+                    triggerTeleportFlash();
+                }
+                // 배경 2가 왼쪽 화면을 완전히 벗어나면 오른쪽 끝으로 순식간에 재배치
+                if (bg2Pos <= -100) {
+                    bg2Pos = 100;
+                    triggerTeleportFlash();
+                }
+
+                // 실제 스타일 업데이트
+                document.getElementById('bg-plate-1').style.transform = `translateX(${bg1Pos}%)`;
+                document.getElementById('bg-plate-2').style.transform = `translateX(${bg2Pos}%)`;
+
+                // 실시간 수치 표시 갱신 (엔트리용 가로 해상도 480 기준 환산)
+                const entryX1 = Math.round((bg1Pos / 100) * 480);
+                const entryX2 = Math.round((bg2Pos / 100) * 480);
+
+                document.getElementById('coord-bg1-x').innerText = `X: ${entryX1}`;
+                document.getElementById('coord-bg2-x').innerText = `X: ${entryX2}`;
+
+                // 보조선 배지 텍스트 실시간 동기화
+                document.querySelectorAll('.bg1-display-x').forEach(el => el.innerText = entryX1);
+                document.querySelectorAll('.bg2-display-x').forEach(el => el.innerText = entryX2);
+
+            }, 20);
+        }
+
+        function stopRace() {
+            isRacing = false;
+            clearInterval(raceInterval);
+            document.getElementById('btn-play-race').innerHTML = '<i class="fa-solid fa-play mr-2"></i>배경 달리기 시작!';
+            document.getElementById('btn-play-race').classList.replace('bg-rose-500', 'bg-emerald-500');
+            document.getElementById('btn-play-race').classList.replace('hover:bg-emerald-600', 'hover:bg-emerald-600');
+
+            document.getElementById('scroll-horse').classList.remove('animate-horse');
+            document.getElementById('coord-horse-shape').innerText = "서 있음";
+        }
+
+        function triggerTeleportFlash() {
+            const flash = document.getElementById('teleport-flash');
+            flash.style.opacity = '1';
+            setTimeout(() => {
+                flash.style.opacity = '0';
+            }, 800);
+        }
+
+        function toggleScrollAxis() {
+            const axis = document.getElementById('scroll-axis');
+            axis.classList.toggle('hidden');
+        }
+
+        /* ==================== TAB 2 SCRIPT ==================== */
+        function moveHorseToClick(event) {
+            const board = document.getElementById('coord-grid-board');
+            const horse = document.getElementById('explorer-horse');
+            const pin = document.getElementById('target-pin');
+            const rect = board.getBoundingClientRect();
+
+            // 클릭한 상대 비율 계산
+            const clickX = event.clientX - rect.left;
+            const clickY = event.clientY - rect.top;
+
+            // 말 중앙 정렬용 크기 계산
+            const halfHorseWidth = horse.offsetWidth / 2;
+            const halfHorseHeight = horse.offsetHeight / 2;
+
+            // 말 이동시키기
+            horse.style.left = `${clickX - halfHorseWidth}px`;
+            horse.style.top = `${clickY - halfHorseHeight}px`;
+
+            // 타겟 핀 꽂기
+            pin.style.left = `${clickX}px`;
+            pin.style.top = `${clickY}px`;
+            pin.classList.remove('hidden');
+
+            // 실제 엔트리 해상도로 환산 (X: -240 ~ 240, Y: -135 ~ 135)
+            const entryWidth = 480;
+            const entryHeight = 270;
+
+            const percentageX = clickX / rect.width;
+            const percentageY = clickY / rect.height;
+
+            const mappedX = Math.round((percentageX * entryWidth) - (entryWidth / 2));
+            const mappedY = Math.round(((1 - percentageY) * entryHeight) - (entryHeight / 2));
+
+            // 화면에 바인딩
+            document.getElementById('current-x-val').innerText = mappedX;
+            document.getElementById('current-y-val').innerText = mappedY;
+
+            // 상세 도움 해설 멘트
+            let xDesc = "완벽한 정중앙 (X: 0)";
+            if (mappedX > 20) xDesc = `오른쪽으로 +${mappedX}만큼 왔어요!`;
+            else if (mappedX < -20) xDesc = `왼쪽으로 -${Math.abs(mappedX)}만큼 갔어요!`;
+
+            let yDesc = "완벽한 정중앙 (Y: 0)";
+            if (mappedY > 20) yDesc = `위쪽으로 +${mappedY}만큼 높이 왔어요!`;
+            else if (mappedY < -20) yDesc = `아래쪽으로 -${Math.abs(mappedY)}만큼 내려갔어요!`;
+
+            document.getElementById('current-x-desc').innerText = xDesc;
+            document.getElementById('current-y-desc').innerText = yDesc;
+
+            // 클릭 팁 감추기
+            document.getElementById('click-tip').style.display = 'none';
+        }
+
+
+        /* ==================== TAB 3 SCRIPT ==================== */
+        let canvasEl = document.getElementById('motion-canvas');
+        let canvasCtx = canvasEl.getContext('2d');
+
+        // --- 가상 센서 모드용 변수들 ---
+        let isEngineRunning = true; // 현재 실행 루프 활성화 여부
+        let virtualAnimId = null;
+        let mockBall = { x: 100, y: 100, vx: 5, vy: 4, size: 25 };
+        let mockHandParticles = []; // 사용자가 마우스 흔들었을 때 생성되는 센싱 흔적
+        let mouseInCamera = false;
+        let lastMouseX = 0, lastMouseY = 0;
+        let mouseVelocity = 0;
+
+        function updateMotionFromSlider(val) {
+            const numVal = parseInt(val, 10);
+            updateGlobalMotionValue(numVal);
+        }
+
+        // 공통 움직임 연산 갱신장치
+        function updateGlobalMotionValue(value) {
+            document.getElementById('motion-val-text').innerText = `${value} / 100`;
+            document.getElementById('motion-val-bar').style.width = `${value}%`;
+
+            // 공식 카드 실시간 환산
+            document.getElementById('formula-input').innerText = value;
+            const speed = (value / 10).toFixed(1);
+            document.getElementById('formula-output').innerText = speed;
+
+            // 하단 질주마 시뮬레이션 인터랙션 반영
+            const runHorse = document.getElementById('ai-run-horse');
+            const bubble = document.getElementById('ai-speed-bubble');
+
+            if (value > 5) {
+                const targetLeft = 10 + (value * 0.7);
+                runHorse.style.left = `${targetLeft}%`;
+                bubble.style.left = `${targetLeft}%`;
+
+                runHorse.classList.add('animate-horse');
+                bubble.innerText = `이동 속도: ${speed}`;
+                bubble.className = "absolute text-xs bg-emerald-600 text-white px-2 py-1 rounded font-jua font-bold shadow -translate-y-6 pointer-events-none";
+            } else {
+                runHorse.classList.remove('animate-horse');
+                bubble.innerText = `대기중 (정지)`;
+                bubble.className = "absolute text-xs bg-purple-700 text-white px-2 py-1 rounded font-jua font-bold shadow -translate-y-6 pointer-events-none";
+            }
+        }
+
+        // 마우스로 가상 센서 탐색할 때의 로직
+        function handleCameraMouseMove(e) {
+            if (!isEngineRunning) return; // 정지 상태이면 감지 안함
+            const rect = canvasEl.getBoundingClientRect();
+            const currX = e.clientX - rect.left;
+            const currY = e.clientY - rect.top;
+
+            if (mouseInCamera) {
+                const dx = currX - lastMouseX;
+                const dy = currY - lastMouseY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                
+                // 마우스 속도 누적
+                mouseVelocity = dist * 1.8; 
+                
+                // 센싱용 붉은 사각형 조각 생성
+                if (dist > 5 && mockHandParticles.length < 15) {
+                    mockHandParticles.push({
+                        x: currX - 15,
+                        y: currY - 15,
+                        size: 30,
+                        life: 1.0
+                    });
+                }
+            }
+
+            mouseInCamera = true;
+            lastMouseX = currX;
+            lastMouseY = currY;
+        }
+
+        function handleCameraMouseLeave() {
+            mouseInCamera = false;
+            mouseVelocity = 0;
+        }
+
+        // 강제 흔들기 시뮬레이션
+        let simulateInterval = null;
+        function simulateShaking() {
+            if (!isEngineRunning) {
+                // 정지된 상태라면 우선 다시 시작 처리
+                toggleVirtualEngine();
+            }
+            if (simulateInterval) clearInterval(simulateInterval);
+            let counter = 0;
+            
+            // 시각적 연출을 위한 파티클 대량 방출
+            for (let i = 0; i < 20; i++) {
+                mockHandParticles.push({
+                    x: Math.random() * canvasEl.width,
+                    y: Math.random() * canvasEl.height,
+                    size: Math.random() * 20 + 20,
+                    life: 1.5
+                });
+            }
+
+            simulateInterval = setInterval(() => {
+                const randomVal = Math.floor(Math.random() * 40) + 60; // 큰 흔들림값 발생
+                updateGlobalMotionValue(randomVal);
+                document.getElementById('slider-motion').value = randomVal;
+                counter++;
+                if (counter > 15) {
+                    clearInterval(simulateInterval);
+                    let fade = randomVal;
+                    let fadeInterval = setInterval(() => {
+                        fade -= 10;
+                        if (fade <= 0) {
+                            fade = 0;
+                            clearInterval(fadeInterval);
+                        }
+                        updateGlobalMotionValue(fade);
+                        document.getElementById('slider-motion').value = fade;
+                    }, 100);
+                }
+            }, 100);
+        }
+
+        // 가상 센서 엔진 일시 정지 / 시작 제어 함수 (추가 보완 요소)
+        function toggleVirtualEngine() {
+            const btnText = document.getElementById('btn-toggle-text');
+            const btnIcon = document.getElementById('btn-toggle-icon');
+            const btnSelf = document.getElementById('btn-toggle-active');
+            const pausedOverlay = document.getElementById('paused-screen-overlay');
+            const badge = document.getElementById('camera-status-badge');
+            const pingIndicator = document.getElementById('ping-indicator');
+            const panelStatusText = document.getElementById('panel-status-text');
+
+            if (isEngineRunning) {
+                // 정지 처리
+                isEngineRunning = false;
+                stopVirtualCameraEngine();
+                
+                btnText.innerText = "가상 센서 다시 시작";
+                btnIcon.className = "fa-solid fa-play mr-2";
+                btnSelf.className = "flex-grow bg-emerald-600 hover:bg-emerald-700 text-white font-jua py-2 px-4 rounded-xl transition shadow text-xs sm:text-sm";
+                
+                pausedOverlay.classList.remove('hidden');
+                pingIndicator.className = "inline-block w-2 h-2 rounded-full bg-rose-500 mr-1";
+                panelStatusText.innerText = "가상 센서가 멈췄습니다.";
+                
+                badge.innerText = "⏸️ 가상 센서 일시 정지됨";
+                badge.className = "bg-rose-100 text-rose-800 text-xs font-bold py-1 px-3 rounded-full border border-rose-300";
+                
+                // 수치 즉시 0 리셋
+                updateGlobalMotionValue(0);
+                document.getElementById('slider-motion').value = 0;
+                mockHandParticles = [];
+            } else {
+                // 재시작 처리
+                isEngineRunning = true;
+                startVirtualCameraEngine();
+                
+                btnText.innerText = "가상 센서 일시 정지";
+                btnIcon.className = "fa-solid fa-pause mr-2";
+                btnSelf.className = "flex-grow bg-purple-600 hover:bg-purple-700 text-white font-jua py-2 px-4 rounded-xl transition shadow text-xs sm:text-sm";
+                
+                pausedOverlay.classList.add('hidden');
+                pingIndicator.className = "animate-ping inline-block w-2 h-2 rounded-full bg-amber-500 mr-1";
+                panelStatusText.innerText = "가상 모드: 화면 위를 마우스로 빠르게 비벼봐!";
+                
+                badge.innerText = "⚡ 가상 센서 작동 중!";
+                badge.className = "bg-amber-100 text-amber-800 text-xs font-bold py-1 px-3 rounded-full border border-amber-300";
+            }
+        }
+
+        // 가상 센서 모니터링 엔진 시동
+        function startVirtualCameraEngine() {
+            if (virtualAnimId) cancelAnimationFrame(virtualAnimId);
+            runVirtualCameraFrame();
+        }
+
+        function stopVirtualCameraEngine() {
+            if (virtualAnimId) {
+                cancelAnimationFrame(virtualAnimId);
+                virtualAnimId = null;
+            }
+        }
+
+        // 가상 센서용 렌더링 프레임 루프 (캔버스 드로잉)
+        function runVirtualCameraFrame() {
+            // 캔버스 사이즈 조절
+            canvasEl.width = canvasEl.clientWidth || 320;
+            canvasEl.height = canvasEl.clientHeight || 240;
+
+            canvasCtx.fillStyle = "#0f172a"; // 어두운 배경화면
+            canvasCtx.fillRect(0, 0, canvasEl.width, canvasEl.height);
+
+            // 1. 센싱 가상 격자 가이드 그리기
+            canvasCtx.strokeStyle = "rgba(168, 85, 247, 0.15)";
+            canvasCtx.lineWidth = 1;
+            const grid = 20;
+            for (let x = 0; x < canvasEl.width; x += grid) {
+                canvasCtx.beginPath();
+                canvasCtx.moveTo(x, 0);
+                canvasCtx.lineTo(x, canvasEl.height);
+                canvasCtx.stroke();
+            }
+            for (let y = 0; y < canvasEl.height; y += grid) {
+                canvasCtx.beginPath();
+                canvasCtx.moveTo(0, y);
+                canvasCtx.lineTo(canvasEl.width, y);
+                canvasCtx.stroke();
+            }
+
+            // 2. 가상 모션 캐릭터 그리기 (카메라 안에서 움직이는 피사체)
+            mockBall.x += mockBall.vx;
+            mockBall.y += mockBall.vy;
+
+            if (mockBall.x <= mockBall.size || mockBall.x >= canvasEl.width - mockBall.size) mockBall.vx *= -1;
+            if (mockBall.y <= mockBall.size || mockBall.y >= canvasEl.height - mockBall.size) mockBall.vy *= -1;
+
+            // 흔들림 추적용 원 (피사체)
+            canvasCtx.beginPath();
+            canvasCtx.arc(mockBall.x, mockBall.y, mockBall.size, 0, Math.PI * 2);
+            canvasCtx.fillStyle = "rgba(168, 85, 247, 0.4)";
+            canvasCtx.fill();
+            canvasCtx.strokeStyle = "#c084fc";
+            canvasCtx.lineWidth = 3;
+            canvasCtx.stroke();
+
+            // 피사체 안에 타이틀 텍스트 그리기
+            canvasCtx.fillStyle = "#ffffff";
+            canvasCtx.font = "bold 14px Jua";
+            canvasCtx.textAlign = "center";
+            canvasCtx.fillText("AI 피사체", mockBall.x, mockBall.y + 4);
+
+            // 피사체에 의한 모션 잔상 박스 실시간 묘사
+            canvasCtx.strokeStyle = "rgba(239, 68, 68, 0.7)";
+            canvasCtx.lineWidth = 2;
+            canvasCtx.strokeRect(mockBall.x - mockBall.size - 4, mockBall.y - mockBall.size - 4, mockBall.size * 2 + 8, mockBall.size * 2 + 8);
+
+            // 3. 마우스 흔들림 파티클 드로잉 및 모션 강도 계산
+            let activeMouseMotion = 0;
+            for (let i = mockHandParticles.length - 1; i >= 0; i--) {
+                const p = mockHandParticles[i];
+                p.life -= 0.05; // 잔상 수명 차감
+                if (p.life <= 0) {
+                    mockHandParticles.splice(i, 1);
+                    continue;
+                }
+
+                // 모션 분석용 그리드 사각형 묘사
+                canvasCtx.fillStyle = `rgba(239, 68, 68, ${p.life * 0.4})`;
+                canvasCtx.fillRect(p.x, p.y, p.size, p.size);
+                canvasCtx.strokeStyle = `rgba(239, 68, 68, ${p.life})`;
+                canvasCtx.strokeRect(p.x, p.y, p.size, p.size);
+
+                activeMouseMotion += 4; // 흔적이 많을수록 모션강도 누적
+            }
+
+            // 마우스 속도가 높으면 일시적인 추가 모션 부여
+            if (mouseVelocity > 0) {
+                activeMouseMotion += Math.min(60, mouseVelocity);
+                mouseVelocity *= 0.85; // 속도 감소 적용
+            }
+
+            // 최종 AI 모션 수치 환산
+            const baseMotionVal = 10; // 기본 AI 피사체 움직임
+            const totalEstimatedVal = Math.min(100, Math.round(baseMotionVal + activeMouseMotion));
+
+            updateGlobalMotionValue(totalEstimatedVal);
+            document.getElementById('slider-motion').value = totalEstimatedVal;
+
+            virtualAnimId = requestAnimationFrame(runVirtualCameraFrame);
+        }
+
+        // 윈도우 로드 시 자동 시동
+        window.onload = function() {
+            startVirtualCameraEngine();
+        }
+    </script>
+</body>
+</html>
